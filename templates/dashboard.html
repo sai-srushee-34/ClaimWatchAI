@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FraudGuard AI - Fraud Detection Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #141e30 0%, #243b55 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        /* Navigation Bar */
+        .navbar {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 30px;
+            padding: 15px 30px;
+            margin-bottom: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            animation: slideDown 0.8s ease;
+        }
+
+        .nav-left {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .nav-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: white;
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 15px;
+        }
+
+        .nav-link {
+            color: rgba(255, 255, 255, 0.7);
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .nav-link:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        .nav-link.active {
+            background: rgba(102, 126, 234, 0.3);
+            color: white;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            color: white;
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+        }
+
+        .logout-btn {
+            background: rgba(255, 107, 107, 0.3);
+            color: #ff6b6b;
+            border: 1px solid #ff6b6b;
+            padding: 8px 16px;
+            border-radius: 20px;
+            text-decoration: none;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255, 107, 107, 0.5);
+            color: white;
+        }
+
+        .dashboard {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .header {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 30px;
+            padding: 25px 35px;
+            margin-bottom: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: white;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .logo-icon {
+            font-size: 48px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+
+        .live-badge {
+            background: rgba(255, 75, 75, 0.3);
+            padding: 8px 16px;
+            border-radius: 50px;
+            border: 1px solid #ff4b4b;
+            color: #ff4b4b;
+            font-weight: 600;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.7; }
+            100% { opacity: 1; }
+        }
+
+        /* Main Container */
+        .main-container {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 25px;
+            margin-bottom: 25px;
+        }
+
+        /* Input Section */
+        .input-section {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 30px;
+            padding: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .section-title {
+            color: white;
+            font-size: 24px;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .input-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .input-card {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 20px;
+            padding: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .input-card:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateY(-2px);
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+
+        .input-card label {
+            display: block;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+        }
+
+        .input-field {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            padding: 12px 15px;
+            color: white;
+            font-size: 16px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: #667eea;
+            background: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 0 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .input-field:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        select.input-field option {
+            background: #243b55;
+            color: white;
+        }
+
+        /* Results Panel */
+        .results-panel {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 30px;
+            padding: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .risk-meter {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .risk-value {
+            font-size: 64px;
+            font-weight: 700;
+            background: linear-gradient(45deg, #ff6b6b, #feca57);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+
+        .risk-label {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 16px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .fraud-indicators {
+            margin-top: 30px;
+        }
+
+        .indicator-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 15px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .indicator-name {
+            color: white;
+            font-weight: 500;
+        }
+
+        .indicator-status {
+            padding: 5px 15px;
+            border-radius: 50px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-high {
+            background: rgba(255, 107, 107, 0.3);
+            color: #ff6b6b;
+            border: 1px solid #ff6b6b;
+        }
+
+        .status-medium {
+            background: rgba(254, 202, 87, 0.3);
+            color: #feca57;
+            border: 1px solid #feca57;
+        }
+
+        .status-low {
+            background: rgba(87, 254, 135, 0.3);
+            color: #57fe87;
+            border: 1px solid #57fe87;
+        }
+
+        /* Bottom Cards */
+        .bottom-cards {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 25px;
+            margin-top: 25px;
+        }
+
+        .insight-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .insight-card:hover {
+            transform: scale(1.02);
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .insight-icon {
+            font-size: 32px;
+            margin-bottom: 15px;
+        }
+
+        .insight-title {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+
+        .insight-value {
+            color: white;
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .analyze-btn {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            border: none;
+            border-radius: 50px;
+            color: white;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .analyze-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 20px 30px -10px rgba(102, 126, 234, 0.5);
+        }
+
+        .analyze-btn:active {
+            transform: translateY(0);
+        }
+
+        .chart-container {
+            height: 200px;
+            margin: 20px 0;
+        }
+        
+        @keyframes slideDown {
+            from { transform: translateY(-30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <div class="navbar">
+        <div class="nav-left">
+            <div class="nav-logo">
+                <span>🛡️</span>
+                <span>FraudGuard AI</span>
+            </div>
+            <div class="nav-links">
+                <a href="/dashboard" class="nav-link active">Dashboard</a>
+                <a href="/claims" class="nav-link">Claims</a>
+                <a href="/analytics" class="nav-link">Analytics</a>
+                <a href="/reports" class="nav-link">Reports</a>
+                <a href="/settings" class="nav-link">Settings</a>
+            </div>
+        </div>
+        <div class="user-profile">
+            <span>admin@fraudguard.com</span>
+            <div class="avatar">AD</div>
+            <a href="/" class="logout-btn">Logout</a>
+        </div>
+    </div>
+
+    <div class="dashboard">
+        <!-- Header -->
+        <div class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <span class="logo-icon">📊</span>
+                    <div>
+                        <h1 style="font-size: 32px; margin-bottom: 5px;">Fraud Detection Dashboard</h1>
+                        <span style="color: rgba(255,255,255,0.7);">Real-time Claim Analysis</span>
+                    </div>
+                </div>
+                <div class="live-badge">
+                    ⚡ LIVE ANALYSIS
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-container">
+            <!-- Input Section -->
+            <div class="input-section">
+                <div class="section-title">
+                    <span>📝</span> Enter Claim Details
+                </div>
+                
+                <div class="input-grid">
+                    <!-- Customer Info -->
+                    <div class="input-card">
+                        <label>👤 Months as Customer</label>
+                        <input type="number" class="input-field" id="months" value="100" min="0" max="500">
+                    </div>
+                    
+                    <div class="input-card">
+                        <label>💥 Collision Type</label>
+                        <select class="input-field" id="collision">
+                            <option value="Frontal">Frontal Impact</option>
+                            <option value="Side">Side Impact</option>
+                            <option value="Rear">Rear Impact</option>
+                            <option value="Rollover">Rollover</option>
+                        </select>
+                    </div>
+                    
+                    <div class="input-card">
+                        <label>👁️ Witnesses</label>
+                        <input type="number" class="input-field" id="witnesses" value="1" min="0" max="20">
+                    </div>
+                    
+                    <!-- Policy Details -->
+                    <div class="input-card">
+                        <label>💰 Policy Deductable</label>
+                        <input type="number" class="input-field" id="deductable" value="1000" min="0" step="100">
+                    </div>
+                    
+                    <div class="input-card">
+                        <label>📊 Incident Severity</label>
+                        <select class="input-field" id="severity">
+                            <option value="Minor">Minor Damage</option>
+                            <option value="Major" selected>Major Damage</option>
+                            <option value="Total">Total Loss</option>
+                        </select>
+                    </div>
+                    
+                    <div class="input-card">
+                        <label>🏠 Property Damage</label>
+                        <input type="number" class="input-field" id="property" value="0" min="0" step="100">
+                    </div>
+                    
+                    <!-- Premium & Time -->
+                    <div class="input-card">
+                        <label>📅 Annual Premium ($)</label>
+                        <input type="number" class="input-field" id="premium" value="1200" min="0" step="100">
+                    </div>
+                    
+                    <div class="input-card">
+                        <label>⏰ Incident Hour</label>
+                        <input type="number" class="input-field" id="hour" value="12" min="0" max="23">
+                    </div>
+                    
+                    <div class="input-card">
+                        <label>📋 Police Report</label>
+                        <select class="input-field" id="police">
+                            <option value="0" selected>Not Available</option>
+                            <option value="1">Available</option>
+                        </select>
+                    </div>
+                    
+                    <!-- Personal Info -->
+                    <div class="input-card">
+                        <label>⚥ Insured Sex</label>
+                        <select class="input-field" id="sex">
+                            <option value="MALE">Male</option>
+                            <option value="FEMALE" selected>Female</option>
+                            <option value="OTHER">Other</option>
+                        </select>
+                    </div>
+                    
+                    <div class="input-card">
+                        <label>🚗 Vehicles Involved</label>
+                        <input type="number" class="input-field" id="vehicles" value="1" min="1" max="10">
+                    </div>
+                    
+                    <div class="input-card">
+                        <label>💰 Claim Amount ($)</label>
+                        <input type="number" class="input-field" id="claim" value="20000" min="0" step="1000">
+                    </div>
+                    
+                    <!-- Financial -->
+                    <div class="input-card">
+                        <label>📈 Capital Gains ($)</label>
+                        <input type="number" class="input-field" id="gains" value="0" min="0">
+                    </div>
+                    
+                    <div class="input-card">
+                        <label>🏥 Bodily Injuries</label>
+                        <input type="number" class="input-field" id="injuries" value="0" min="0">
+                    </div>
+                    
+                    <div class="input-card">
+                        <label>📅 Auto Year</label>
+                        <input type="number" class="input-field" id="year" value="2015" min="1900" max="2025">
+                    </div>
+                    
+                    <div class="input-card">
+                        <label>📉 Capital Loss ($)</label>
+                        <input type="number" class="input-field" id="loss" value="0" min="0">
+                    </div>
+                </div>
+                
+                <button class="analyze-btn" onclick="analyzeFraud()">
+                    <span>🔍</span> ANALYZE FOR FRAUD
+                </button>
+            </div>
+            
+            <!-- Results Panel -->
+            <div class="results-panel" id="resultsPanel">
+                <div class="section-title">
+                    <span>📊</span> Fraud Analysis Results
+                </div>
+                
+                <div class="risk-meter">
+                    <div class="risk-value" id="riskPercentage">78%</div>
+                    <div class="risk-label" id="riskLevel">HIGH RISK</div>
+                </div>
+                
+                <div class="chart-container">
+                    <canvas id="riskChart"></canvas>
+                </div>
+                
+                <div class="fraud-indicators" id="fraudIndicators">
+                    <div class="indicator-item">
+                        <span class="indicator-name">Police Report</span>
+                        <span class="indicator-status status-high">MISSING</span>
+                    </div>
+                    <div class="indicator-item">
+                        <span class="indicator-name">Claim/ Premium Ratio</span>
+                        <span class="indicator-status status-high">16.7x</span>
+                    </div>
+                    <div class="indicator-item">
+                        <span class="indicator-name">Witness Credibility</span>
+                        <span class="indicator-status status-medium">LOW</span>
+                    </div>
+                    <div class="indicator-item">
+                        <span class="indicator-name">Vehicle Age</span>
+                        <span class="indicator-status status-low">9 years</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Bottom Insights -->
+        <div class="bottom-cards">
+            <div class="insight-card">
+                <div class="insight-icon">🚗</div>
+                <div class="insight-title">Vehicle Value</div>
+                <div class="insight-value" id="vehicleValue">$15,000</div>
+            </div>
+            
+            <div class="insight-card">
+                <div class="insight-icon">⚖️</div>
+                <div class="insight-title">Claim Ratio</div>
+                <div class="insight-value" id="claimRatio">16.7x</div>
+            </div>
+            
+            <div class="insight-card">
+                <div class="insight-icon">👥</div>
+                <div class="insight-title">Witness Score</div>
+                <div class="insight-value" id="witnessScore">30/100</div>
+            </div>
+            
+            <div class="insight-card">
+                <div class="insight-icon">⏰</div>
+                <div class="insight-title">Time Pattern</div>
+                <div class="insight-value" id="timePattern">Peak Hours</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize Chart
+        const ctx = document.getElementById('riskChart').getContext('2d');
+        let riskChart = new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: ['High Risk', 'Medium Risk', 'Low Risk'],
+                datasets: [{
+                    data: [78, 15, 7],
+                    backgroundColor: ['#ff6b6b', '#feca57', '#57fe87'],
+                    borderWidth: 0,
+                    borderRadius: 10
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '60%',
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                }
+            }
+        });
+
+        // Analysis Function
+        function analyzeFraud() {
+            // Get all input values
+            const months = parseInt(document.getElementById('months').value) || 0;
+            const witnesses = parseInt(document.getElementById('witnesses').value) || 0;
+            const deductable = parseInt(document.getElementById('deductable').value) || 0;
+            const premium = parseInt(document.getElementById('premium').value) || 0;
+            const hour = parseInt(document.getElementById('hour').value) || 0;
+            const police = document.getElementById('police').value;
+            const vehicles = parseInt(document.getElementById('vehicles').value) || 1;
+            const claim = parseInt(document.getElementById('claim').value) || 0;
+            const gains = parseInt(document.getElementById('gains').value) || 0;
+            const injuries = parseInt(document.getElementById('injuries').value) || 0;
+            const year = parseInt(document.getElementById('year').value) || 2015;
+            const loss = parseInt(document.getElementById('loss').value) || 0;
+            
+            // Calculate risk factors
+            let riskFactors = [];
+            let riskScore = 0;
+            
+            // Police report check
+            if (police === "0") {
+                riskFactors.push({ name: "Police Report", status: "MISSING", score: 30, class: "status-high" });
+                riskScore += 30;
+            } else {
+                riskFactors.push({ name: "Police Report", status: "AVAILABLE", score: 0, class: "status-low" });
+            }
+            
+            // Claim to premium ratio
+            const ratio = (claim / premium).toFixed(1);
+            if (ratio > 10) {
+                riskFactors.push({ name: "Claim/ Premium Ratio", status: ratio + "x", score: 25, class: "status-high" });
+                riskScore += 25;
+            } else if (ratio > 5) {
+                riskFactors.push({ name: "Claim/ Premium Ratio", status: ratio + "x", score: 15, class: "status-medium" });
+                riskScore += 15;
+            } else {
+                riskFactors.push({ name: "Claim/ Premium Ratio", status: ratio + "x", score: 5, class: "status-low" });
+                riskScore += 5;
+            }
+            
+            // Witness check
+            if (witnesses === 0) {
+                riskFactors.push({ name: "Witness Credibility", status: "NONE", score: 25, class: "status-high" });
+                riskScore += 25;
+            } else if (witnesses < 2) {
+                riskFactors.push({ name: "Witness Credibility", status: "LOW", score: 15, class: "status-medium" });
+                riskScore += 15;
+            } else {
+                riskFactors.push({ name: "Witness Credibility", status: "GOOD", score: 5, class: "status-low" });
+                riskScore += 5;
+            }
+            
+            // Vehicle age
+            const currentYear = new Date().getFullYear();
+            const vehicleAge = currentYear - year;
+            if (vehicleAge > 15) {
+                riskFactors.push({ name: "Vehicle Age", status: vehicleAge + " years", score: 20, class: "status-high" });
+                riskScore += 20;
+            } else if (vehicleAge > 10) {
+                riskFactors.push({ name: "Vehicle Age", status: vehicleAge + " years", score: 10, class: "status-medium" });
+                riskScore += 10;
+            } else {
+                riskFactors.push({ name: "Vehicle Age", status: vehicleAge + " years", score: 5, class: "status-low" });
+                riskScore += 5;
+            }
+            
+            // Time of day
+            if (hour >= 1 && hour <= 4) {
+                riskFactors.push({ name: "Time Pattern", status: "Late Night", score: 20, class: "status-high" });
+                riskScore += 20;
+            } else if (hour >= 22 || hour <= 5) {
+                riskFactors.push({ name: "Time Pattern", status: "Night", score: 15, class: "status-medium" });
+                riskScore += 15;
+            } else {
+                riskFactors.push({ name: "Time Pattern", status: "Peak Hours", score: 5, class: "status-low" });
+                riskScore += 5;
+            }
+            
+            // Financial anomalies
+            if (gains === 0 && loss === 0) {
+                riskFactors.push({ name: "Financial Pattern", status: "NO ACTIVITY", score: 15, class: "status-high" });
+                riskScore += 15;
+            }
+            
+            // Calculate final risk percentage
+            const finalRisk = Math.min(100, riskScore);
+            
+            // Update UI
+            document.getElementById('riskPercentage').textContent = finalRisk + '%';
+            const riskLevel = document.getElementById('riskLevel');
+            if (finalRisk >= 60) {
+                riskLevel.textContent = 'HIGH RISK';
+                riskLevel.style.background = 'linear-gradient(45deg, #ff6b6b, #ff8e8e)';
+                riskLevel.style.webkitBackgroundClip = 'text';
+                riskLevel.style.webkitTextFillColor = 'transparent';
+            } else if (finalRisk >= 30) {
+                riskLevel.textContent = 'MEDIUM RISK';
+                riskLevel.style.background = 'linear-gradient(45deg, #feca57, #ffd700)';
+                riskLevel.style.webkitBackgroundClip = 'text';
+                riskLevel.style.webkitTextFillColor = 'transparent';
+            } else {
+                riskLevel.textContent = 'LOW RISK';
+                riskLevel.style.background = 'linear-gradient(45deg, #57fe87, #00ff00)';
+                riskLevel.style.webkitBackgroundClip = 'text';
+                riskLevel.style.webkitTextFillColor = 'transparent';
+            }
+            
+            // Update chart
+            riskChart.data.datasets[0].data = [finalRisk, 100-finalRisk-10, 10];
+            riskChart.update();
+            
+            // Update indicators
+            const indicatorsDiv = document.getElementById('fraudIndicators');
+            indicatorsDiv.innerHTML = '';
+            riskFactors.forEach(factor => {
+                indicatorsDiv.innerHTML += `
+                    <div class="indicator-item">
+                        <span class="indicator-name">${factor.name}</span>
+                        <span class="indicator-status ${factor.class}">${factor.status}</span>
+                    </div>
+                `;
+            });
+            
+            // Update bottom insights
+            document.getElementById('vehicleValue').textContent = '$' + (15000 - (vehicleAge * 500)).toLocaleString();
+            document.getElementById('claimRatio').textContent = ratio + 'x';
+            document.getElementById('witnessScore').textContent = Math.min(100, witnesses * 33) + '/100';
+            
+            let timePattern = 'Normal';
+            if (hour >= 1 && hour <= 4) timePattern = 'High Risk Hours';
+            else if (hour >= 22 || hour <= 5) timePattern = 'Suspicious';
+            else timePattern = 'Peak Hours';
+            document.getElementById('timePattern').textContent = timePattern;
+        }
+
+        // Real-time input tracking
+        document.querySelectorAll('.input-field').forEach(input => {
+            input.addEventListener('change', analyzeFraud);
+            input.addEventListener('keyup', analyzeFraud);
+        });
+
+        // Initial analysis
+        window.onload = analyzeFraud;
+    </script>
+</body>
+</html>

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>FraudGuard AI - Register</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+<style>
+
+body{
+font-family:'Inter',sans-serif;
+background:#0f0c1f;
+display:flex;
+justify-content:center;
+align-items:center;
+height:100vh;
+color:white;
+}
+
+.card{
+width:420px;
+background:rgba(255,255,255,0.05);
+padding:40px;
+border-radius:30px;
+box-shadow:0 25px 50px rgba(0,0,0,0.6);
+}
+
+h2{
+margin-bottom:10px;
+}
+
+input{
+width:100%;
+padding:16px;
+margin:10px 0;
+border-radius:14px;
+border:none;
+background:rgba(255,255,255,0.07);
+color:white;
+font-size:15px;
+}
+
+input:focus{
+outline:none;
+box-shadow:0 0 15px #667eea66;
+}
+
+button{
+width:100%;
+padding:16px;
+margin-top:10px;
+background:linear-gradient(45deg,#667eea,#764ba2);
+border:none;
+border-radius:14px;
+color:white;
+font-size:16px;
+font-weight:600;
+cursor:pointer;
+}
+
+button:hover{
+transform:translateY(-2px);
+}
+
+a{
+color:#667eea;
+text-decoration:none;
+}
+
+.error{
+background:#ff4d4d22;
+color:#ff6b6b;
+padding:12px;
+border-radius:12px;
+margin-bottom:15px;
+text-align:center;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="card">
+
+<h2>Create Account</h2>
+<p style="color:#aaa;margin-bottom:20px;">Register for FraudGuard AI</p>
+
+{% if error %}
+<div class="error">{{ error }}</div>
+{% endif %}
+
+<form method="POST" action="/register">
+
+<input name="email" type="email" placeholder="Email address" required>
+
+<input id="password" name="password" type="password" placeholder="Password" required>
+
+<input name="confirm" type="password" placeholder="Confirm password" required>
+
+<button type="submit">Create Account</button>
+
+</form>
+
+<div style="margin-top:20px;text-align:center;">
+Already registered?
+<a href="/">Login here</a>
+</div>
+
+</div>
+
+</body>
+</html>

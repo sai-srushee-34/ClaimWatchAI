@@ -740,16 +740,17 @@
                     </div>
 
                     <!-- Login Form -->
-                    <form action="/dashboard" method="get">
+                    <form method="POST" action="/">
 
     <!-- Email Field -->
     <div class="form-group">
         <label class="form-label">Email Address</label>
         <div class="input-wrapper">
             <span class="input-icon">📧</span>
-            <input type="email" class="form-input"
+            <input name="email"
+                   type="email"
+                   class="form-input"
                    placeholder="Enter your email"
-                   value="admin@fraudguard.com"
                    required>
         </div>
     </div>
@@ -759,9 +760,10 @@
         <label class="form-label">Password</label>
         <div class="input-wrapper">
             <span class="input-icon">🔒</span>
-            <input type="password" class="form-input"
+            <input name="password"
+                   type="password"
+                   class="form-input"
                    placeholder="Enter your password"
-                   value="password123"
                    required>
         </div>
     </div>
@@ -771,6 +773,10 @@
         <span style="margin-right:10px;">🔓</span>
         Secure Login
     </button>
+    <div class="signup-text">
+    Don't have an account?
+    <a href="/register" class="signup-link">Create free account</a>
+</div>
 
 </form>
                 </div>
